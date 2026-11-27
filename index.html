@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Escape from Naiwa</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="game" aria-label="Escape from Naiwa">
+  <canvas id="view" aria-label="First-person game view"></canvas>
+  <div id="hud" hidden>
+    <div class="top"><div><strong id="floor"></strong><p id="objective"></p></div><span id="stance"></span></div>
+    <div id="training-map" hidden>
+      <canvas id="patrol-map" width="240" height="132" aria-label="Overhead view of the practice door and Naiwa’s movement"></canvas>
+      <small><span class="map-you" data-text="● You">● You</span><span class="map-naiwa" data-text="● Naiwa">● Naiwa</span><span class="map-door" data-text="― Door">― Door</span></small>
+    </div>
+    <div id="sight" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="track" cx="40" cy="40" r="34"/><circle id="ring" cx="40" cy="40" r="34" pathLength="100"/></svg><span></span></div>
+    <div class="bottom"><p id="signal" aria-live="polite"></p><p id="hint"></p><small data-text="WASD Move · Mouse / ← → Look · F Interact · Shift Sprint · Enter Crouch · Esc Pause">WASD Move · Mouse / ← → Look · F Interact · Shift Sprint · Enter Crouch · Esc Pause</small></div>
+  </div>
+  <div id="capture-shade" hidden aria-hidden="true"></div>
+  <video id="intro" src="assets/intro.mp4" playsinline preload="metadata" hidden></video>
+  <section class="overlay" id="screen" aria-labelledby="title"><div class="card">
+    <p id="kicker" class="kicker">Escape from Naiwa / 逃离奶蛙</p><h1 id="title">Choose Language / 选择语言</h1><div id="body"></div><div id="buttons"></div>
+    <p id="local-help" hidden>Play from the <a href="http://localhost:8772/">local game page</a>. 请从本地试玩页面进入游戏。</p>
+  </div></section>
+</main>
+<script>
+  if (location.protocol === 'file:') {
+    document.getElementById('local-help').hidden = false;
+  } else {
+    const game = document.createElement('script');
+    game.type = 'module';
+    game.src = 'src/main.mjs';
+    document.body.append(game);
+  }
+</script>
+</body></html>
