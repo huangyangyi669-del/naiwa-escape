@@ -139,7 +139,7 @@ function doorSound(source,action){
 function chooseDoorAction(door,title){
   const choose=action=>()=>{moveDoor(door,action,run.time);resume();};
   overlay('dialog',title,'How will you close the door?',[
-    'Both choices block sight. If Naiwa hears a slam, he can push the door open.',
+    'Both choices block sight. A slam is heard across the entire floor. Naiwa will come and open that door.',
   ],[
     {label:'Close Gently',action:choose('quiet')},
     {label:'Slam the Door',action:choose('slam')},

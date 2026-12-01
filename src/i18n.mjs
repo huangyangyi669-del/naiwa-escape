@@ -26,7 +26,7 @@ const zh = {
   'Press F at the open door. Close it gently or slam it. The camera will show what Naiwa does on the other side.':'面对打开的门按 F，选择轻关或用力关。镜头会切到走廊，让你看到奶蛙的反应。',
   'Practice Door':'练习用门',
   'How will you close the door?':'你想怎么关门？',
-  'Both choices block sight. If Naiwa hears a slam, he can push the door open.':'两种关法都能挡住视线。奶蛙听见重关声后，可能会过来推门。',
+  'Both choices block sight. A slam is heard across the entire floor. Naiwa will come and open that door.':'两种关法都能挡住视线。重关声整层都能听见，奶蛙会赶来打开那扇门。',
   'After you choose, the camera cuts to the corridor so you can see Naiwa react.':'选择后，镜头会切到走廊，给你看奶蛙怎么反应。',
   'Close Gently':'轻轻关门',
   'Slam the Door':'用力关门',

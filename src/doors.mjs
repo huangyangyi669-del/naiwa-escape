@@ -1,6 +1,6 @@
 // 模块 16 · 房门。动画、视线、碰撞、寻路和声音都使用同一状态。
-import { SETTINGS as C, SOUND } from './config.mjs';
-import { canSeePlayer,hear,investigateAt } from './frog.mjs';
+import { SETTINGS as C } from './config.mjs';
+import { investigateAt } from './frog.mjs';
 import { distance,pathTo,tile } from './world.mjs';
 import { t } from './i18n.mjs';
 
@@ -25,11 +25,11 @@ function occupiesDoor(body,door,radius){
     &&body.y+radius>door.y&&body.y-radius<door.y+1;
 }
 function changeMap(level,door,closed){
-  const {x,y}=door;
-  const row=level.map[y];
-  const opening=closed?'##':level.layoutMap[y].slice(x,x+2);
-  level.map=level.map.map((line,index)=>index===y?row.slice(0,x)+opening+row.slice(x+2):line);
+  level.map=mapWithDoor(level.map,door,closed?'##':level.layoutMap[door.y].slice(door.x,door.x+2));
   door.closed=closed;
+}
+function mapWithDoor(map,{x,y},tiles){
+  return map.map((row,index)=>index===y?row.slice(0,x)+tiles+row.slice(x+2):row);
 }
 function refreshRoute(run){
   const {frog,level}=run;
@@ -51,43 +51,72 @@ export function updateDoor(run,door,onSound){
   refreshRoute(run);
   const sound={x:door.x+1,y:door.y+.5};
   onSound(sound,action);
-  if(action!=='slam')return;
-  // The audible anchor is on Naiwa's side of the closed doorway, so it remains reachable.
-  const {frog,level,player}=run;
-  const fromNorth=frog.y<sound.y;
-  const y=fromNorth?door.y-.5:door.y+1.5;
-  const acrossY=fromNorth?door.y+1.5:door.y-.5;
-  const x=[door.x+.5,door.x+1.5].find(x=>tile(level.map,x,y)==='.'&&tile(level.map,x,acrossY)==='.');
-  if(x===undefined)return;
-  if(frog.mode==='chase'&&!canSeePlayer(frog,player,level.map)){
-    frog.mode='search';
-    frog.search=2.3;
-  }
-  const approach={x,y},inside={x,y:acrossY};
-  if(hear(frog,approach,SOUND.metal,level.map))frog.doorInvestigation={door,approach,inside,readyAt:null};
+  if(action==='slam')run.frog.doorInvestigation={door};
 }
 
-// A heard slam is the only action that queues a push. Sight or another sound can interrupt it.
+function nearestApproach(map,layout,frog,door){
+  const approachMap=mapWithDoor(map,door,'##');
+  const candidates=[];
+  for(const x of [door.x+.5,door.x+1.5]){
+    if(tile(layout,x,door.y-.5)!=='.'||tile(layout,x,door.y+1.5)!=='.')continue;
+    for(const side of [-1,1]){
+      const approach={x,y:door.y+.5+side},inside={x,y:door.y+.5-side};
+      const route=pathTo(approachMap,frog,approach);
+      if(route)candidates.push({door,approach,inside,route});
+    }
+  }
+  return candidates.sort((a,b)=>a.route.length-b.route.length
+    ||distance(frog,a.approach)-distance(frog,b.approach))[0];
+}
+
+function planDoorRoute(run,visit){
+  const {level,frog}=run;
+  const layout=level.layoutMap;
+  // Prefer an open route. If room doors separate it from the slam, open only the doors on the way.
+  let step=nearestApproach(level.map,layout,frog,visit.door);
+  if(!step){
+    step=nearestApproach(layout,layout,frog,visit.door);
+    if(!step)return false;
+    for(const point of step.route){
+      const barrier=(run.doors??[]).find(door=>door.closed&&Math.floor(point.y)===door.y&&point.x>door.x&&point.x<door.x+2);
+      if(!barrier)continue;
+      step=nearestApproach(level.map,layout,frog,barrier);
+      break;
+    }
+  }
+  if(!step||!investigateAt(frog,step.approach,level.map))return false;
+  visit.map=level.map;
+  visit.step=step;
+  visit.readyAt=null;
+  return true;
+}
+
+// A slam sets a floor-wide target. A newer slam may replace it, while ordinary sounds cannot.
 export function updateDoorInvestigation(run){
   const {frog,level}=run;
   const visit=frog.doorInvestigation;
   if(!visit)return;
-  const {door,approach,inside}=visit;
-  if(frog.mode!=='investigate'||!frog.target||distance(frog.target,approach)>.05){
+  if(visit.step?.door===visit.door&&visit.step.opening&&!visit.door.closed){
+    frog.doorInvestigation=null;
+    investigateAt(frog,visit.step.inside,level.map);
+    return;
+  }
+  if(visit.map!==level.map&&!planDoorRoute(run,visit)){
     frog.doorInvestigation=null;
     return;
   }
+  const {door,approach,inside}=visit.step;
+  if(distance(frog,approach)>.16)return;
   if(!door.closed){
-    if(visit.opening)investigateAt(frog,inside,level.map);
-    else frog.doorInvestigation=null;
+    frog.doorInvestigation=null;
+    investigateAt(frog,inside,level.map);
     return;
   }
-  if(visit.opening||distance(frog,approach)>.16)return;
   visit.readyAt??=run.time+.85;
   frog.a=inside.y>approach.y?Math.PI/2:-Math.PI/2;
   frog.search=Math.max(frog.search,1);
   if(run.time<visit.readyAt||door.action)return;
   door.swing=inside.y>approach.y?1:-1;
   moveDoor(door,'open',run.time);
-  visit.opening=true;
+  visit.step.opening=true;
 }
