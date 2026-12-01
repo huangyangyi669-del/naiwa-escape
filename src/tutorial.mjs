@@ -1,6 +1,6 @@
 // 模块 08 · 四楼基础和进阶教学。
 import { updateFrog } from './frog.mjs';
-import { makeDoor,moveDoor,updateDoor } from './doors.mjs';
+import { makeDoor,moveDoor,updateDoor,updateDoorInvestigation } from './doors.mjs';
 import { pathTo } from './world.mjs';
 
 export const ADVANCED_DRILL=2;
@@ -54,12 +54,17 @@ export function updateDoorPractice(run,dt,playDoorSound){
   const door=run.practiceDoor;
   if(!door.style)return false;
   updateDoor(run,door,playDoorSound);
-  if(!door.closed)return false;
+  if(!door.closed&&door.watchSince===undefined)return false;
   if(door.watchSince===undefined){
     door.watchSince=run.time;
     run.practiceCamera={x:2.15,y:7.85,h:2.12,target:{x:4.45,y:1.15,z:6.56}};
-    if(run.frog.mode==='investigate')run.frog.search=3.6;
   }
+  updateDoorInvestigation(run);
   updateFrog(run.frog,run.player,run.level,dt);
-  return run.time-door.watchSince>=3.4;
+  if(door.style==='quiet')return run.time-door.watchSince>=3.4;
+  if(!door.closed&&run.frog.y<door.y){
+    door.enteredAt??=run.time;
+    return run.time-door.enteredAt>=.75;
+  }
+  return false;
 }

@@ -12,8 +12,12 @@ export function hear(frog,pos,range,map){
   if(frog.mode==='chase'||range<=0) return false;
   const throughWall=!hasSight(map,frog,pos,1.2,1.2);
   if(distance(frog,pos)>range*(throughWall?.72:1))return false;
+  return investigateAt(frog,pos,map);
+}
+export function investigateAt(frog,pos,map){
   const route=pathTo(map,frog,pos);
   if(!route)return false;
+  frog.doorInvestigation=null;
   setTarget(frog,pos,route);
   frog.mode='investigate';frog.visible=false;frog.wait=0;frog.search=1.65;
   return true;

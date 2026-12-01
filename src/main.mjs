@@ -11,7 +11,7 @@ import { ADVANCED_DRILL, DRILLS,drillSucceeded,setupDoorPractice,closePracticeDo
 import { useItem, objectiveFor, updateDiversion } from './puzzles.mjs';
 import { createUI } from './ui.mjs';
 import { startCapture, advanceCapture } from './capture.mjs';
-import { doorHandle,makeDoor,moveDoor,updateDoor } from './doors.mjs';
+import { doorHandle,makeDoor,moveDoor,updateDoor,updateDoorInvestigation } from './doors.mjs';
 import { setLanguage,t } from './i18n.mjs';
 
 let view=document.getElementById('view'), renderer;
@@ -139,7 +139,7 @@ function doorSound(source,action){
 function chooseDoorAction(door,title){
   const choose=action=>()=>{moveDoor(door,action,run.time);resume();};
   overlay('dialog',title,'How will you close the door?',[
-    'Both choices block sight. A slam can draw Naiwa over.',
+    'Both choices block sight. If Naiwa hears a slam, he can push the door open.',
   ],[
     {label:'Close Gently',action:choose('quiet')},
     {label:'Slam the Door',action:choose('slam')},
@@ -206,15 +206,18 @@ function gameplay(dt){
       completedDoorChoices.add(door.style);
       const choices=one('Enter Floor 4',()=>loadLevel(0));
       if(completedDoorChoices.size<2)choices.unshift({label:'Try the Other Action',action:()=>prepareDrill(ADVANCED_DRILL)});
-      const result=door.style==='quiet'?'Naiwa kept walking':'Naiwa investigated the door';
+      const result=door.style==='quiet'?'Naiwa kept walking':'Naiwa pushed the door open';
       const text=door.style==='quiet'?'The closed door broke line of sight. The quiet latch let Naiwa continue along the corridor.'
-        :'The closed door broke line of sight, but the bang drew Naiwa to the doorway.';
+        :'The bang drew Naiwa to the door. He paused, pushed it open, and came inside. You can use the noise as a distraction if you leave by another route.';
       overlay('training-clear','Advanced Training',result,[text],choices);
       return;
     }
-    const result=door.style==='slam'?'Loud bang → Naiwa turns toward the door':'Quiet latch → Naiwa stays on patrol';
-    ui.update(run,door.style?null:run.level.items[0],door.closed?result:DRILLS[run.drill].text,
-      door.closed?'Corridor View · Line of sight blocked':'');
+    const observing=door.watchSince!==undefined;
+    const result=door.style==='quiet'?'Quiet latch → Naiwa stays on patrol'
+      : door.action==='open'||!door.closed?'Naiwa pushes the door open and comes inside.'
+      :'Loud bang → Naiwa comes to the door and pauses.';
+    ui.update(run,door.style?null:run.level.items[0],observing?result:DRILLS[run.drill].text,
+      observing?(door.closed?'Corridor View · Line of sight blocked':'Corridor View · Door open'):'');
     return;
   }
   const moved=movePlayer(run.player,controls,run.level.map,dt);
@@ -222,6 +225,7 @@ function gameplay(dt){
     const problem=updateDoor(run,door,doorSound);
     if(problem)message(problem);
   }
+  updateDoorInvestigation(run);
   run.stepMeter+=moved;
   if(run.stepMeter>(run.player.sprinting?.52:.72)){
     run.stepMeter=0;

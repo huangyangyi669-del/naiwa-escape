@@ -21,7 +21,7 @@ function drawPatrolMap(ctx,run){
     ctx.stroke();ctx.setLineDash([]);
   }
   const hinge={x:door.x,y:door.y+.5};
-  const span=cell*door.progress,depth=cell*(1-door.progress);
+  const span=cell*door.progress,depth=door.swing*cell*(1-door.progress);
   const dx=x(hinge),dy=y(hinge);
   ctx.strokeStyle='#e5b780';ctx.lineWidth=3;ctx.beginPath();
   ctx.moveTo(dx+span,dy+depth);ctx.lineTo(dx,dy);

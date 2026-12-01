@@ -206,7 +206,7 @@ function createDoorVisual(scene){
     frame.visible=Boolean(door);
     if(!door)return;
     frame.position.set(door.x,0,door.y+.5);
-    const angle=(1-door.progress)*Math.PI/2;
+    const angle=door.swing*(1-door.progress)*Math.PI/2;
     leaves[0].rotation.y=-angle;
     leaves[1].rotation.y=angle;
   };
