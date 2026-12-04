@@ -6,6 +6,12 @@ const point=(x,y)=>({x:x+.5,y:y+.5});
 const item=(id,x,y,name,kind,extra={})=>({id,...point(x,y),name,kind,...extra});
 const lock=(x,y,name,rule)=>item('exit',x,y,name,'exit',{rule});
 const turns=list=>list.map(([x,y])=>point(x,y));
+// Each point is inside a different room and faces back towards the corridor.
+const roomSpawns=list=>list.map(([x,y])=>({...point(x,y),a:y<5?Math.PI/2:-Math.PI/2}));
+
+export function choosePlayerSpawn(level,random=Math.random){
+  return level.playerSpawns[Math.floor(random()*level.playerSpawns.length)];
+}
 
 // 抽屉从家具南侧打开。交互点放在家具外的走道上，家具本身仍有碰撞。
 const inspect=(id,x,y,name,kind,tag,extra={})=>({
@@ -36,6 +42,7 @@ export const LEVELS=[
         [4,8,'c'],[11,2,'d'],[12,2,'d'],[19,2,'d'],[2,11,'c'],[12,11,'d'],[20,11,'c']],
     }),
     spawn:{...point(4,6),a:-Math.PI/2},frog:{...point(17,7),a:0},
+    playerSpawns:roomSpawns([[11,3],[21,1],[3,12],[11,12]]),
     patrol:turns([[20,7],[13,7],[18,3],[18,11],[10,7],[11,3],[16,7]]),
     objective:'Search the lectern and the desk labeled Seating Chart to find the stairwell code.',
     items:[
@@ -54,6 +61,7 @@ export const LEVELS=[
         [10,4,'c'],[18,3,'d'],[6,11,'c'],[13,11,'c'],[18,8,'c']],
     }),
     spawn:{...point(3,6),a:-Math.PI/2},frog:{...point(19,7),a:Math.PI},
+    playerSpawns:roomSpawns([[21,1],[3,12],[11,12],[21,13]]),
     patrol:turns([[20,7],[13,7],[10,3],[18,11],[8,7],[19,3]]),
     objective:'Read the checkout log in the Workshop to find the hidden stairwell key.',
     items:[
@@ -72,6 +80,7 @@ export const LEVELS=[
         [4,11,'d'],[6,11,'d'],[14,7,'c'],[12,11,'c'],[20,11,'d']],
     }),
     spawn:{...point(3,6),a:-Math.PI/2},frog:{...point(18,7),a:Math.PI},
+    playerSpawns:roomSpawns([[3,12],[11,12],[16,13]]),
     patrol:turns([[19,7],[12,7],[14,3],[18,11],[11,11],[8,7]]),
     objective:'Read the zone chart in the Archives, find the tape in the Supply Room, then choose a zone in the Broadcast Room.',
     items:[
@@ -90,6 +99,7 @@ export const LEVELS=[
         [12,11,'d'],[17,8,'c'],[18,10,'c'],[19,12,'d']],
     }),
     spawn:{...point(3,8),a:Math.PI/2},frog:{...point(18,7),a:Math.PI},
+    playerSpawns:roomSpawns([[4,2],[21,1],[11,12]]),
     patrol:turns([[20,7],[20,11],[18,11],[12,7],[17,3],[9,7]]),
     objective:'Find the spare fuse in the south Duty Office, then go to the north Power Room.',
     items:[

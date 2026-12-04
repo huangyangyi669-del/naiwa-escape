@@ -1,6 +1,6 @@
 // 模块 11 · 游戏入口和流程。串联开场、教学、楼层、胜负与暂停。
 import { SETTINGS as C } from './config.mjs';
-import { LEVELS } from './levels.mjs';
+import { LEVELS,choosePlayerSpawn } from './levels.mjs';
 import { distance,angleTo,wrapAngle,hasSight } from './world.mjs';
 import { createControls, movePlayer } from './player.mjs';
 import { createFrog,updateFrog,hear } from './frog.mjs';
@@ -71,8 +71,9 @@ function createRun(index,drill=-1){
   const frog=createFrog(spawn);
   frog.alert=practice?.frog.alert??training?.alert??0;
   if(practice)frog.visible=true;
+  const playerSpawn=practice?.player??training?.player??choosePlayerSpawn(level);
   return {
-    index, drill, level, frog, player:{...(practice?.player??training?.player??level.spawn),crouched:false,sprinting:false,cameraHeight:C.standingEye},
+    index, drill, level, frog, player:{...playerSpawn,crouched:false,sprinting:false,cameraHeight:C.standingEye},
     flags:{}, seen:new Set(),noiseCooldown:new Map(),lure:null,time:0,stepMeter:0,message:'',messageUntil:0,
     drillSprinted:false,practiceDoor:practice?.door,doors,
   };
