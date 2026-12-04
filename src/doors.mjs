@@ -51,10 +51,14 @@ export function updateDoor(run,door,onSound){
   refreshRoute(run);
   const sound={x:door.x+1,y:door.y+.5};
   onSound(sound,action);
-  if(action==='slam')run.frog.doorInvestigation={door};
+  if(action==='slam')startDoorInvestigation(run,door);
 }
 
-function nearestApproach(map,layout,frog,door){
+export function startDoorInvestigation(run,door,source){
+  run.frog.doorInvestigation={door,source};
+}
+
+function nearestApproach(map,layout,frog,door,source){
   const approachMap=mapWithDoor(map,door,'##');
   const candidates=[];
   for(const x of [door.x+.5,door.x+1.5]){
@@ -65,17 +69,19 @@ function nearestApproach(map,layout,frog,door){
       if(route)candidates.push({door,approach,inside,route});
     }
   }
-  return candidates.sort((a,b)=>a.route.length-b.route.length
-    ||distance(frog,a.approach)-distance(frog,b.approach))[0];
+  // For an item inside a room, prefer the approach that opens toward that room.
+  const wrongSide=step=>source&&Math.sign(source.y-door.y-.5)!==Math.sign(step.inside.y-door.y-.5);
+  return candidates.sort((a,b)=>Number(Boolean(wrongSide(a)))-Number(Boolean(wrongSide(b)))
+    ||a.route.length-b.route.length||distance(frog,a.approach)-distance(frog,b.approach))[0];
 }
 
 function planDoorRoute(run,visit){
   const {level,frog}=run;
   const layout=level.layoutMap;
-  // Prefer an open route. If room doors separate it from the slam, open only the doors on the way.
-  let step=nearestApproach(level.map,layout,frog,visit.door);
+  // If a closed room door blocks the way, go to the first barrier along the route.
+  let step=nearestApproach(level.map,layout,frog,visit.door,visit.source);
   if(!step){
-    step=nearestApproach(layout,layout,frog,visit.door);
+    step=nearestApproach(layout,layout,frog,visit.door,visit.source);
     if(!step)return false;
     for(const point of step.route){
       const barrier=(run.doors??[]).find(door=>door.closed&&Math.floor(point.y)===door.y&&point.x>door.x&&point.x<door.x+2);
@@ -91,14 +97,35 @@ function planDoorRoute(run,visit){
   return true;
 }
 
-// A slam sets a floor-wide target. A newer slam may replace it, while ordinary sounds cannot.
+function enterInvestigatedRoom(run,visit){
+  const {frog,level}=run;
+  if(visit.source&&investigateAt(frog,visit.source,level.map)){
+    visit.entered=true;
+    visit.map=level.map;
+    return;
+  }
+  frog.doorInvestigation=null;
+  investigateAt(frog,visit.step.inside,level.map);
+}
+
+// Floor-wide noises take priority over ordinary sounds. The latest one sets the target.
 export function updateDoorInvestigation(run){
   const {frog,level}=run;
   const visit=frog.doorInvestigation;
   if(!visit)return;
+  if(visit.entered){
+    if(!frog.route.length)frog.doorInvestigation=null;
+    else if(visit.map!==level.map&&!investigateAt(frog,visit.source,level.map)){
+      visit.entered=false;
+      visit.step=null;
+    }else{
+      visit.map=level.map;
+      return;
+    }
+    if(visit.entered)return;
+  }
   if(visit.step?.door===visit.door&&visit.step.opening&&!visit.door.closed){
-    frog.doorInvestigation=null;
-    investigateAt(frog,visit.step.inside,level.map);
+    enterInvestigatedRoom(run,visit);
     return;
   }
   if(visit.map!==level.map&&!planDoorRoute(run,visit)){
@@ -108,8 +135,7 @@ export function updateDoorInvestigation(run){
   const {door,approach,inside}=visit.step;
   if(distance(frog,approach)>.16)return;
   if(!door.closed){
-    frog.doorInvestigation=null;
-    investigateAt(frog,inside,level.map);
+    if(door===visit.door)enterInvestigatedRoom(run,visit);
     return;
   }
   visit.readyAt??=run.time+.85;

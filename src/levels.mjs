@@ -67,7 +67,7 @@ export const LEVELS=[
     items:[
       inspect('memo',2,1,'Read Checkout Log','note','Checkout Log',{text:'The spare stairwell key is in the Ball Storage cabinet next door. The cabinet sticks and bangs when opened. Use the east door of the Workshop.'}),
       inspect('supplies',10,2,'Check Cleaning Cabinet','note','Cleaning',{text:'There are only a few rags inside.'}),
-      inspect('key',12,2,'Open Ball Storage Cabinet','pickup','Ball Storage',{reward:'key',radius:SOUND.metal,text:'The cabinet door bangs. You find the stairwell key in an old ball bag.'}),
+      inspect('key',12,2,'Open Ball Storage Cabinet','pickup','Ball Storage',{reward:'key',radius:SOUND.metal,alertDoor:'Equipment Room',text:'You found the stairwell key. Naiwa heard the cabinet bang and will check this room.'}),
       item('fan',3,11,'Start Rattling Fan','lure',{radius:SOUND.fan,seconds:7}),
       lock(21,7,'Stairwell Door','key'),
     ],
@@ -85,7 +85,7 @@ export const LEVELS=[
     objective:'Read the zone chart in the Archives, find the tape in the Supply Room, then choose a zone in the Broadcast Room.',
     items:[
       inspect('zones',3,1,'Read Zone Chart','note','Zone Chart',{text:'A = East Supply Room. B = Northwest Archives. C = Central Broadcast Room. The stairs are at the east end. To unlock the door, play the test tape in the zone farthest from the stairs. The tape is in the east Supply Room.'}),
-      inspect('reel',19,1,'Search Tape Cabinet','pickup','Test Tape',{reward:'reel',radius:SOUND.drawer,text:'You found the test tape. Return to the Broadcast Room in the middle of the north side.'}),
+      inspect('reel',19,1,'Search Tape Cabinet','pickup','Test Tape',{reward:'reel',radius:SOUND.drawer,alertDoor:'Supply Room',text:'You found the test tape. Naiwa heard the cabinet bang and will check this room.'}),
       item('broadcast',11,3,'Use Broadcast Console','broadcast'),
       lock(21,7,'Stairwell Interlock','broadcast'),
     ],

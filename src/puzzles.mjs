@@ -1,6 +1,7 @@
 // 模块 09 · F 交互与关卡解锁。道具、错误反馈、广播引诱和门禁窗口。
 import { distance } from './world.mjs';
 import { t } from './i18n.mjs';
+import { startDoorInvestigation } from './doors.mjs';
 
 const exitHint={
   key:'The stairwell door is locked. Find the spare key in the Equipment Room.',
@@ -12,7 +13,7 @@ const retreatSeconds=28;
 export function hintFor(obj){
   if(!obj)return '';
   if(obj.door)return t(obj.door.closed?'F  Open {item}':'F  Close {item}',{item:obj.name});
-  const noise=obj.radius>=7?' · Loud':obj.radius?' · Makes noise':obj.kind==='broadcast'||obj.kind==='main'?' · Can make noise':'';
+  const noise=obj.alertDoor||obj.radius>=7?' · Loud':obj.radius?' · Makes noise':obj.kind==='broadcast'||obj.kind==='main'?' · Can make noise':'';
   return t('F  {item}',{item:t(obj.name)})+t(noise);
 }
 export function useItem(obj,run,api){
@@ -28,11 +29,14 @@ export function useItem(obj,run,api){
       run.noiseCooldown.set(obj.id,run.time+3);
       noise(obj,obj.radius,'metal');message(obj.text);
       break;
-    case 'pickup':
+    case 'pickup': {
       if(flags[obj.reward]){message('You already took it.');return;}
+      const door=obj.alertDoor&&run.doors?.find(door=>door.name===obj.alertDoor);
+      if(door)startDoorInvestigation(run,door,obj);
       if(obj.radius)noise(obj,obj.radius,'metal');
       flags[obj.reward]=true;message(obj.text);
       break;
+    }
     case 'lure':
       startLure(obj,obj.radius,'fan',obj.seconds);
       message('The fan is rattling. Head for the stairs while Naiwa investigates.');
