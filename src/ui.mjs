@@ -1,6 +1,7 @@
 // 模块 10 · 启动页、对话框、键盘说明、游戏 HUD。此模块负责展示与表单。
 import { hintFor } from './puzzles.mjs';
 import { tile } from './world.mjs';
+import { drawFloorMap } from './map.mjs';
 import { t } from './i18n.mjs';
 const $=id=>document.getElementById(id);
 function drawPatrolMap(ctx,run){
@@ -31,10 +32,20 @@ function drawPatrolMap(ctx,run){
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(point),y(point),5.5,0,2*Math.PI);ctx.fill();
   }
 }
-export function createUI(){
+export function createUI(toggleMap){
   const video=$('intro'), overlay=$('screen'), hud=$('hud'), shade=$('capture-shade');
   const title=$('title'), body=$('body'), buttons=$('buttons'), kicker=$('kicker');
   const practiceMap=$('training-map'),patrol=$('patrol-map').getContext('2d');
+  const minimap=$('minimap'), mini=$('minimap-view').getContext('2d');
+  const map=$('floor-map'), full=$('floor-map-view').getContext('2d'), closeMap=$('map-close');
+  minimap.addEventListener('click',toggleMap);
+  closeMap.addEventListener('click',toggleMap);
+  function showMap(run){
+    map.hidden=false;hud.hidden=true;
+    $('map-title').textContent=t(run.level.title);
+    if(full)drawFloorMap(full,run,true);
+    closeMap.focus({preventScroll:true});
+  }
   function button(label,onClick,secondary=false,lang){
     const el=document.createElement('button');el.type='button';el.className=secondary?'secondary':'';
     if(lang)el.lang=lang;
@@ -52,9 +63,10 @@ export function createUI(){
     $('game').setAttribute('aria-label',document.title);
     $('view').setAttribute('aria-label',t('First-person game view'));
     $('patrol-map').setAttribute('aria-label',t('Overhead view of the practice door and Naiwa’s movement'));
-    for(const element of hud.querySelectorAll('[data-text]'))element.textContent=t(element.dataset.text);
+    for(const element of document.querySelectorAll('[data-text]'))element.textContent=t(element.dataset.text);
+    $('floor-map-view').setAttribute('aria-label',t($('floor-map-view').dataset.label));
   }
-  function play(){overlay.hidden=true;hud.hidden=false;shade.hidden=true;}
+  function play(){map.hidden=true;overlay.hidden=true;hud.hidden=false;shade.hidden=true;}
   function capture(black){overlay.hidden=true;hud.hidden=true;shade.hidden=black<=0;shade.style.opacity=String(black);}
   async function intro(onEnd,onError){
     overlay.hidden=true;hud.hidden=true;video.hidden=false;
@@ -89,8 +101,10 @@ export function createUI(){
     $('hint').textContent=hintFor(target);
     $('sight').hidden=run.frog.alert<=.003;
     $('ring').style.strokeDasharray=(run.frog.alert*100)+' 100';
+    minimap.hidden=run.drill>=0;
+    if(!minimap.hidden&&mini)drawFloorMap(mini,run);
     practiceMap.hidden=!run.practiceDoor;
     if(run.practiceDoor&&patrol)drawPatrolMap(patrol,run);
   }
-  return {screen,play,intro,puzzle,update,capture,applyLanguage};
+  return {screen,play,intro,puzzle,update,capture,applyLanguage,showMap};
 }

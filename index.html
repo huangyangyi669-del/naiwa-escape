@@ -6,6 +6,10 @@
   <canvas id="view" aria-label="First-person game view"></canvas>
   <div id="hud" hidden>
     <div class="top"><div><strong id="floor"></strong><p id="objective"></p></div><span id="stance"></span></div>
+    <button id="minimap" type="button" aria-controls="floor-map" hidden>
+      <canvas id="minimap-view" width="230" height="150" aria-hidden="true"></canvas>
+      <span data-text="M · Floor Map">M · Floor Map</span>
+    </button>
     <div id="training-map" hidden>
       <canvas id="patrol-map" width="240" height="132" aria-label="Overhead view of the practice door and Naiwa’s movement"></canvas>
       <small><span class="map-you" data-text="● You">● You</span><span class="map-naiwa" data-text="● Naiwa">● Naiwa</span><span class="map-door" data-text="― Door">― Door</span></small>
@@ -13,6 +17,20 @@
     <div id="sight" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="track" cx="40" cy="40" r="34"/><circle id="ring" cx="40" cy="40" r="34" pathLength="100"/></svg><span></span></div>
     <div class="bottom"><p id="signal" aria-live="polite"></p><p id="hint"></p><small data-text="WASD Move · Mouse / ← → Look · F Interact · Shift Sprint · Enter Crouch · Esc Pause">WASD Move · Mouse / ← → Look · F Interact · Shift Sprint · Enter Crouch · Esc Pause</small></div>
   </div>
+  <section class="overlay" id="floor-map" role="dialog" aria-modal="true" aria-labelledby="map-title" hidden>
+    <div class="map-panel">
+      <div class="map-heading">
+        <h2 id="map-title"></h2>
+        <button id="map-close" type="button" class="secondary" data-text="Close · M / Esc">Close · M / Esc</button>
+      </div>
+      <canvas id="floor-map-view" width="920" height="600" role="img" data-label="Current floor plan"></canvas>
+      <div class="map-legend">
+        <span class="map-you" data-text="➤ You">➤ You</span>
+        <span class="map-open" data-text="― Open Door">― Open Door</span>
+        <span class="map-door" data-text="― Closed Door">― Closed Door</span>
+      </div>
+    </div>
+  </section>
   <div id="capture-shade" hidden aria-hidden="true"></div>
   <video id="intro" src="assets/intro.mp4" playsinline preload="metadata" hidden></video>
   <section class="overlay" id="screen" aria-labelledby="title"><div class="card">

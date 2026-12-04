@@ -19,3 +19,15 @@ input{display:block;width:min(100%,250px);margin-top:15px;background:#101d25;col
 #training-map canvas{position:static;display:block;width:100%;height:auto}
 #training-map small{display:flex;justify-content:space-between;gap:4px;font-size:11px}
 .map-you{color:#92ddd9}.map-naiwa{color:#f4a09a}.map-door{color:#e5b780}
+
+#minimap{position:absolute;top:clamp(92px,15vh,130px);right:clamp(14px,3vw,33px);width:min(176px,28vw);padding:5px;background:#0b151beb;border:1px solid #7189909c;color:var(--fg);font-size:clamp(10px,1.55vw,12px);pointer-events:auto}
+#minimap:hover{border-color:var(--amber)}
+#minimap canvas,#floor-map canvas{position:static;width:100%;height:auto}
+#minimap span{display:block;padding-top:3px}
+#floor-map{z-index:4;padding:12px;background:#05090ce8}
+.map-panel{width:min(100%,720px,132dvh);padding:clamp(10px,2vw,22px);background:#0b151b;border:1px solid #7189909c}
+.map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.map-heading h2{margin:0;font-size:clamp(15px,3vw,25px);line-height:1.2}
+.map-heading button{font-size:clamp(11px,2vw,14px);white-space:nowrap}
+.map-legend{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:10px;font-size:clamp(10px,2vw,13px)}
+.map-open{color:#9db4a9}

@@ -1,5 +1,11 @@
 // 模块 17 · 中英界面。英文为原始文本，变量占位符在翻译后填入。
 const zh = {
+  'M · Floor Map':'M · 楼层地图',
+  'Close · M / Esc':'收起 · M / Esc',
+  'Current floor plan':'当前楼层平面图',
+  '➤ You':'➤ 你的位置与朝向',
+  '― Open Door':'― 已开门',
+  '― Closed Door':'― 已关门',
   'Escape from Naiwa':'逃离奶蛙',
   'After Hours':'夜间封楼',
   'Headphones recommended. Listen to Naiwa’s laugh to judge how close he is.':'建议戴上耳机。听奶蛙的笑声判断它离你有多远。',

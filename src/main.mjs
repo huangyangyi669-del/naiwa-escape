@@ -24,7 +24,7 @@ try {
   view=replacement;
   renderer=createRenderer(view);
 }
-const ui=createUI();
+const ui=createUI(toggleMap);
 let phase='title', run=null, last=0, retries=0, activeSeconds=0;
 const completedDoorChoices=new Set();
 const controls=createControls(view,()=>phase==='play',interact,pause);
@@ -93,6 +93,24 @@ function resume(){
   if(run.practiceDoor)return;
   try {const result=view.requestPointerLock?.();result?.catch(()=>{});}catch {}
 }
+// 展开地图时暂停楼层模拟，并释放鼠标，方便点关闭。
+function toggleMap(){
+  if(phase==='map'){resume();return;}
+  if(phase!=='play'||run.drill>=0)return;
+  phase='map';
+  leavePointer();
+  suspendSound(true);
+  ui.showMap(run);
+}
+window.addEventListener('keydown',event=>{
+  const mapKey=event.code==='KeyM'&&(phase==='map'||(phase==='play'&&run.drill<0));
+  if(!mapKey&&!(phase==='map'&&event.code==='Escape'))return;
+  if(event.altKey||event.ctrlKey||event.metaKey)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(!event.repeat)toggleMap();
+},{capture:true});
+
 function pause(){
   if(phase!=='play')return;
   suspendSound(true);
